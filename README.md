@@ -29,3 +29,14 @@ python3 main.py
 ```
 
 `main.py` (Python 3.13, standard library only) writes the line to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`), checking the 1–200 character gate first. The output is a fixed string, so repeated runs are byte-identical.
+
+## Self-checks before writing
+
+Before writing anything, `main.py` validates the line against the bounty gate in `validate_entry()` and fails loudly with a specific message instead of writing a bad entry:
+
+- length between `MIN_LENGTH` (1) and `MAX_LENGTH` (200) characters,
+- not only whitespace,
+- a single line (no `\n` or `\r`),
+- no trailing newline.
+
+After writing, it reads `entry.txt` back and raises if the bytes on disk differ from the line, so what the grader reads is exactly what was validated. The gate limits are named constants at the top of the file, so a future rule change means editing one line, not hunting for a magic number.
